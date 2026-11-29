@@ -15,6 +15,7 @@ export const UserProfileProvider = ({ children }) => {
     const loadProfile = useCallback(async () => {
         if (!user?.uid) {
             setProfile(null);
+            setLoadingProfile(false);
             return;
         }
 

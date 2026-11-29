@@ -40,28 +40,27 @@ export const addUser = async (userId, { email, name }) => {
     throw new Error("User name is required.");
   }
 
-  await setDoc(doc(db, "users", userId), {
+  await setDoc(userDoc(userId), {
     email: email ?? "",
     name: trimmedName,
-    admin: false,
-    blocked: false,
+    isAdmin: false,
+    isBlocked: false,
     createdAt: serverTimestamp(),
   });
 };
 
 // changing roles
-export const setAdminRole = async (userId, isAdmin) => {
+export const setAdminRole = async (userId, nextIsAdmin) => {
   if (!userId) throw new Error("Brak userId.");
   await updateDoc(userDoc(userId), {
-    admin: Boolean(isAdmin),
+    isAdmin: Boolean(nextIsAdmin),
   });
 };
 
-// unblocking and blocking
-export const setUserBlocked = async (userId, isBlocked) => {
+export const setUserBlocked = async (userId, nextIsBlocked) => {
   if (!userId) throw new Error("Brak userId.");
   await updateDoc(userDoc(userId), {
-    blocked: Boolean(isBlocked),
+    isBlocked: Boolean(nextIsBlocked),
   });
 };
 

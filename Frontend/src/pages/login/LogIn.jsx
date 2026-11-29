@@ -60,7 +60,7 @@ export default function LogIn() {
         <form onSubmit={handleEmailLogin} className="auth-form">
           <FormField
             id="email"
-            label="Email"
+            label="Email:"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -71,7 +71,7 @@ export default function LogIn() {
 
           <FormField
             id="password"
-            label="Password"
+            label="Password:"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}

@@ -1,18 +1,19 @@
 import React from "react";
+import "./FormField.css";
 
 export default function FormField({
-    id,
-    label,
-    type = "text",
-    value,
-    onChange,
-    placeholder = "",
-    required = false,
-    disabled = false,
+  id,
+  label,
+  type = "text",
+  value,
+  onChange,
+  placeholder = "",
+  required = false,
+  disabled = false,
 }) {
   return (
     <div className="form-field">
-      <label htmlFor={id}>{label}</label>
+      <p htmlFor={id}>{label}</p>
       <input
         id={id}
         type={type}

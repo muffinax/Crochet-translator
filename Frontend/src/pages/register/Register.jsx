@@ -13,9 +13,6 @@ export default function Register() {
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [repeatPassword, setRepeatPassword] = useState("");
-  
-  const [pendingGoogleUser, setPendingGoogleUser] = useState(null);
-  const [needsGoogleUsername, setNeedsGoogleUsername] = useState(false);
 
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -59,14 +56,19 @@ export default function Register() {
       const googleUser = await loginWithGoogle();
       const existingProfile = await fetchUserProfile(googleUser.uid);
 
-      if (existingProfile?.name) {
-        navigate("/", { replace: true });
-        return;
+      if (!existingProfile) {
+        const fallbackName =
+          googleUser.displayName?.trim() ||
+          googleUser.email?.split("@")[0] ||
+          "User";
+
+        await addUser(googleUser.uid, {
+          email: googleUser.email ?? "",
+          name: fallbackName,
+        });
       }
 
-      setPendingGoogleUser(googleUser);
-      setName("");
-      setNeedsGoogleUsername(true);
+      navigate("/", { replace: true });
     } catch (err) {
       console.error("Google registration failed:", err);
       setError("Could not register with Google.");
@@ -74,69 +76,6 @@ export default function Register() {
       setIsSubmitting(false);
     }
   };
-
-  const handleCompleteGoogleName = async (e) => {
-    e.preventDefault();
-    setError("");
-
-    const trimmedName = name.trim();
-    if (!trimmedName) {
-      setError("Please enter a user name.");
-      return;
-    }
-
-    if (!pendingGoogleUser?.uid) {
-      setError("Missing Google user session. Try again.");
-      return;
-    }
-
-    setIsSubmitting(true);
-    try {
-      await addUser(pendingGoogleUser.uid, {
-        email: pendingGoogleUser.email ?? "",
-        name: trimmedName,
-      });
-      navigate("/", { replace: true });
-    } catch (err) {
-      console.error("Saving Google profile failed:", err);
-      setError("Could not save user name.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  if (needsGoogleUsername) {
-    return (
-      <div className="auth-container">
-        <div className="auth-card">
-          <h2>Choose User Name</h2>
-
-          <form onSubmit={handleCompleteGoogleName} className="auth-form">
-            <FormField
-              id="google-name"
-              label="User Name"
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Your user name"
-              required
-              disabled={isSubmitting}
-            />
-
-            {error && <p className="auth-error">{error}</p>}
-
-            <button
-              type="submit"
-              className="btn btn-primary full-width"
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? "Saving..." : "Save and continue"}
-            </button>
-          </form>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="auth-container">
@@ -146,7 +85,7 @@ export default function Register() {
         <form onSubmit={handleEmailRegister} className="auth-form">
           <FormField
             id="email"
-            label="Email"
+            label="Email:"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -157,7 +96,7 @@ export default function Register() {
 
           <FormField
             id="name"
-            label="User Name"
+            label="User Name:"
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -168,7 +107,7 @@ export default function Register() {
 
           <FormField
             id="password"
-            label="Password"
+            label="Password:"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -179,7 +118,7 @@ export default function Register() {
 
           <FormField
             id="repeatPassword"
-            label="Repeat Password"
+            label="Repeat Password:"
             type="password"
             value={repeatPassword}
             onChange={(e) => setRepeatPassword(e.target.value)}
@@ -209,7 +148,7 @@ export default function Register() {
           className="btn btn-secondary full-width"
           disabled={isSubmitting}
         >
-          Continue with Google
+          Register with Google
         </button>
 
         <p className="auth-footer-text">

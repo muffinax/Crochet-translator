@@ -20,6 +20,7 @@ async function ensureUserProfile(user, name = "") {
       email: user.email ?? "",
       name: name || userName,
       admin: false,
+      blocked: false,
       createdAt: serverTimestamp(),
     });
   } else {
