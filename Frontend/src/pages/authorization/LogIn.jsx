@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { loginWithEmailPass, loginWithGoogle } from "../../services/auth";
 import { fetchUserProfile } from "../../services/userProfiles";
 import FormField from "../../components/formfield/FormField";
-import "./LogIn.css";
+import "./Authorization.css";
 
 
 export default function LogIn() {
@@ -98,7 +98,7 @@ export default function LogIn() {
         <button
           type="button"
           onClick={handleGoogleLogin}
-          className="btn btn-google"
+          className="btn auth-google-btn"
           disabled={isSubmitting}
         >
           Login with Google

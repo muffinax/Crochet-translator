@@ -4,7 +4,7 @@ import { registerWithEmailPass, loginWithGoogle } from "../../services/auth";
 import { addUser, fetchUserProfile } from "../../services/userProfiles";
 import { getFirebasePasswordError } from "../../constants/passwordErrors";
 import FormField from "../../components/formfield/FormField";
-import "./Register.css";
+import "./Authorization.css";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -78,9 +78,9 @@ export default function Register() {
   };
 
   return (
-    <div className="auth-container">
-      <div className="auth-card">
-        <h2>Register</h2>
+    <div className="auth-page">
+      <section className="auth-card">
+        <h2 className="auth-title">Register new account</h2>
 
         <form onSubmit={handleEmailRegister} className="auth-form">
           <FormField
@@ -131,21 +131,21 @@ export default function Register() {
 
           <button
             type="submit"
-            className="btn btn-primary full-width"
+            className="btn btn-primary auth-submit-btn"
             disabled={isSubmitting}
           >
             {isSubmitting ? "Registering..." : "Register"}
           </button>
         </form>
 
-        <div className="auth-separator">
+        <div className="auth-divider">
           <span>or</span>
         </div>
 
         <button
           type="button"
           onClick={handleGoogleRegister}
-          className="btn btn-secondary full-width"
+          className="btn auth-google-btn"
           disabled={isSubmitting}
         >
           Register with Google
@@ -154,7 +154,7 @@ export default function Register() {
         <p className="auth-footer-text">
           Already have an account? <Link to="/log-in">Log In</Link>
         </p>
-      </div>
+      </section>
     </div>
   );
 }
