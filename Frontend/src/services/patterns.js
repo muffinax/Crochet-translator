@@ -70,6 +70,7 @@ export const addPattern = async (userId, { title, instructionText, file }) => {
         instructionText,
         imageUrl,
         imagePath,
+        createdAt: new Date(),
     };
 };
 

@@ -4,6 +4,7 @@ import { loginWithEmailPass, loginWithGoogle, logout } from "../../services/auth
 import { fetchUserProfile } from "../../services/userProfiles";
 import FormField from "../../components/formfield/FormField";
 import Toast from "../../components/toast/Toast";
+import { PATHS } from "../../constants/paths";
 import "./Authorization.css";
 
 export default function LogIn() {
@@ -36,7 +37,7 @@ export default function LogIn() {
 
   const redirectAfterLogin = async (user) => {
     const profile = await fetchUserProfile(user.uid);
-    navigate(profile?.admin === true ? "/admin-panel" : "/", { replace: true });
+    navigate(profile?.admin === true ? PATHS.ADMIN_PANEL : PATHS.HOME, { replace: true });
   };
 
   const handleEmailLogin = async (e) => {
@@ -128,7 +129,7 @@ export default function LogIn() {
 
         <p className="auth-footer-text">
           Don't have an account?{" "}
-          <Link to="/register" className="auth-link">
+          <Link to={PATHS.REGISTER} className="auth-link">
             Register
           </Link>
         </p>

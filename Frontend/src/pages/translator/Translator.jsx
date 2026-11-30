@@ -1,18 +1,24 @@
 import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import DragDropFiles from "../../components/dragdrop/DragDropFiles";
 import GeneratedOutput from "../../components/generatedoutput/GeneratedOutput";
 import Toast from "../../components/toast/Toast";
 import "./Translator.css";
+import { PATHS, savedDetailsPath } from "../../constants/paths";
+import { useUserProfile } from "../../context/UserProfileContext";
+import { usePatterns } from "../../context/PatternsContext";
 
 export default function Translator() {
     const navigate = useNavigate();
+    const { user } = useUserProfile();
+    const { addNewPattern, canAddPattern, maxPatterns } = usePatterns();
+
     const [file, setFile] = useState(null);
     const [outputText, setOutputText] = useState("");
+    const [title, setTitle] = useState("");
     const [isLoading, setIsLoading] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
     const [toast, setToast] = useState(null);
-
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
 
     const showToast = (message, type = "info") => {
         setToast({ message, type });
@@ -23,7 +29,7 @@ export default function Translator() {
             showToast("Choose file first", "error");
             return;
         }
-        
+
         setIsLoading(true);
         setOutputText("");
 
@@ -42,14 +48,14 @@ export default function Translator() {
             }
 
             const data = await response.json();
-            
+
             if (data.status === "success") {
                 setOutputText(data.text);
+                setTitle(file.name.replace(/\.[^/.]+$/, ""));
                 showToast("Translation finished", "success");
             } else {
                 throw new Error("Error");
             }
-
         } catch (error) {
             console.error("API error:", error);
             showToast(error.message, "error");
@@ -61,19 +67,37 @@ export default function Translator() {
     const handleReset = () => {
         setFile(null);
         setOutputText("");
+        setTitle("");
         setIsLoading(false);
-    }
+        setIsSaving(false);
+    };
 
-    const handleSave = () => {
+    const handleSave = async () => {
+        if (!user) return;
+
+        const trimmedTitle = title.trim();
+        if (!trimmedTitle) {
+            showToast("Please enter a title.", "error");
+            return;
+        }
+
+        if (!canAddPattern) {
+            showToast(`You reached the limit of ${maxPatterns} instructions.`, "error");
+            return;
+        }
+
+        setIsSaving(true);
         try {
-            const isSuccess = true;
-            if (isSuccess) {
-                showToast("Instruction saved!", "success");
-            } else {
-                throw new Error("Error while saving");
-            }
+            const created = await addNewPattern({
+                title: trimmedTitle,
+                instructionText: outputText,
+                file,
+            });
+            navigate(savedDetailsPath(created.id));
         } catch (error) {
-            showToast("Failed to save instruction.", "error");
+            console.error("Save failed:", error);
+            showToast(error.message || "Failed to save instruction.", "error");
+            setIsSaving(false);
         }
     };
 
@@ -82,56 +106,72 @@ export default function Translator() {
             <h1 className="translator-title">Translator</h1>
 
             <div className="translator-grid">
-                {/* LEFT */}
                 <div className="workspace-col">
                     <DragDropFiles
                         file={file}
                         setFile={setFile}
                         accepts="image/png,image/jpeg,image/jpg,image/webp,image/svg+xml,image/bmp"
-                        isLocked={isLoading || Boolean(outputText)} 
+                        isLocked={isLoading || Boolean(outputText)}
                     />
                 </div>
 
-                {/* RIGHT */}
                 <div className="workspace-col">
                     <GeneratedOutput outputText={outputText} isLoading={isLoading} />
                 </div>
             </div>
 
-            {/* Lower section */}
-                    
             <div className="bottom-actions">
-
-                {(file && !outputText && !isLoading) && (
+                {file && !outputText && !isLoading && (
                     <button type="button" className="btn btn-primary" onClick={handleTranslate}>
                         Translate chart
                     </button>
                 )}
 
-                {(!isLoading && outputText) && (
-                    isLoggedIn ? (
-                        <button type="button" className="btn btn-success" onClick={handleSave}>
-                            Save instruction
-                        </button>
-                    ) : (
+                {!isLoading && outputText && (
+                    !user ? (
                         <div className="save-info">
-                            If you want to save this information, please{" "}
-                            <Link to="/register" className="info-btn">Register</Link>
+                            To save this instruction, please{" "}
+                            <Link to={PATHS.REGISTER} className="info-btn">Register</Link>
                             {" "}or{" "}
-                            <Link to="/log-in" className="info-btn">Log in</Link>
-                            {" "}first.
+                            <Link to={PATHS.LOGIN} className="info-btn">Log in</Link>.
                         </div>
+                    ) : !canAddPattern ? (
+                        <div className="save-info">
+                            You reached the limit of {maxPatterns} saved instructions.{" "}
+                            <Link to={PATHS.SAVED} className="info-btn">Manage saved</Link>
+                        </div>
+                    ) : (
+                        <form
+                            className="save-form"
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                handleSave();
+                            }}
+                        >
+                            <input
+                                type="text"
+                                className="save-title-input"
+                                value={title}
+                                onChange={(e) => setTitle(e.target.value)}
+                                placeholder="Instruction title"
+                                maxLength={60}
+                                disabled={isSaving}
+                                aria-label="Instruction title"
+                            />
+                            <button type="submit" className="btn btn-success" disabled={isSaving}>
+                                {isSaving ? "Saving..." : "Save instruction"}
+                            </button>
+                        </form>
                     )
                 )}
 
                 {(isLoading || outputText) && (
-                    <button type="button" className="btn btn-secondary" onClick={handleReset}>
+                    <button type="button" className="btn btn-secondary" onClick={handleReset} disabled={isSaving}>
                         New translation
                     </button>
                 )}
             </div>
 
-            {/* Toast */}
             {toast && (
                 <Toast
                     message={toast.message}

@@ -3,7 +3,6 @@
   flex-direction: column;
   align-items: center;
   padding: 40px 20px;
-  max-width: 1200px;
   margin: 0 auto;
   width: 100%;
   box-sizing: border-box;
@@ -65,7 +64,57 @@
   width: 100%;
 }
 
-@media (max-width: 800px) {
+.save-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.save-title-input {
+  width: 280px;
+  max-width: 100%;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--text-heading);
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.save-title-input::placeholder {
+  color: var(--text);
+  opacity: 0.6;
+}
+
+.save-title-input:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.save-title-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.save-title-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .save-form {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .save-title-input {
+    width: 100%;
+  }
+
   .translator-grid {
     grid-template-columns: 1fr;
     gap: 40px;

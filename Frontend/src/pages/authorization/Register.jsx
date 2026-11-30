@@ -4,6 +4,7 @@ import { registerWithEmailPass, loginWithGoogle } from "../../services/auth";
 import { addUser, fetchUserProfile } from "../../services/userProfiles";
 import { getFirebasePasswordError } from "../../constants/passwordErrors";
 import FormField from "../../components/formfield/FormField";
+import { PATHS } from "../../constants/paths";
 import "./Authorization.css";
 
 export default function Register() {
@@ -39,7 +40,7 @@ export default function Register() {
         email: user.email ?? email,
         name: trimmedName,
       });
-      navigate("/", { replace: true });
+      navigate(PATHS.HOME, { replace: true });
     } catch (err) {
       console.error("Registration failed:", err);
       setError(getFirebasePasswordError(err));
@@ -68,7 +69,7 @@ export default function Register() {
         });
       }
 
-      navigate("/", { replace: true });
+      navigate(PATHS.HOME, { replace: true });
     } catch (err) {
       console.error("Google registration failed:", err);
       setError("Could not register with Google.");
@@ -152,7 +153,7 @@ export default function Register() {
         </button>
 
         <p className="auth-footer-text">
-          Already have an account? <Link to="/log-in" className="auth-link">Log In</Link>
+          Already have an account? <Link to={PATHS.LOGIN} className="auth-link">Log In</Link>
         </p>
       </section>
     </div>
