@@ -152,7 +152,7 @@ export default function Register() {
         </button>
 
         <p className="auth-footer-text">
-          Already have an account? <Link to="/log-in">Log In</Link>
+          Already have an account? <Link to="/log-in" className="auth-link">Log In</Link>
         </p>
       </section>
     </div>

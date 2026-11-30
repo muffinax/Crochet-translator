@@ -1,10 +1,10 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { loginWithEmailPass, loginWithGoogle } from "../../services/auth";
+import { loginWithEmailPass, loginWithGoogle, logout } from "../../services/auth";
 import { fetchUserProfile } from "../../services/userProfiles";
 import FormField from "../../components/formfield/FormField";
+import Toast from "../../components/toast/Toast";
 import "./Authorization.css";
-
 
 export default function LogIn() {
   const navigate = useNavigate();
@@ -12,15 +12,31 @@ export default function LogIn() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [toast, setToast] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const redirectByRole = async (user) => {
+  const closeToast = useCallback(() => {
+    setToast(null);
+  }, []);
+
+  const resetFormAfterBlock = useCallback(() => {
+    setEmail("");
+    setPassword("");
+    setError("");
+    setIsSubmitting(false);
+  }, []);
+
+  const showBlocked = () => {
+    setToast({ message: "Your account is blocked.", type: "error", id: Date.now() });
+    setEmail("");
+    setPassword("");
+    setError("");
+    setIsSubmitting(false);
+  };
+
+  const redirectAfterLogin = async (user) => {
     const profile = await fetchUserProfile(user.uid);
-      if (profile?.admin === true) {
-        navigate("/admin-panel", { replace: true });
-      } else {
-        navigate("/", { replace: true });
-      }
+    navigate(profile?.admin === true ? "/admin-panel" : "/", { replace: true });
   };
 
   const handleEmailLogin = async (e) => {
@@ -30,10 +46,13 @@ export default function LogIn() {
 
     try {
       const user = await loginWithEmailPass(email, password);
-      await redirectByRole(user);
+      await redirectAfterLogin(user);
     } catch (err) {
+      if (err?.code === "account-blocked") {
+        showBlocked();
+        return;
+      }
       setError("Invalid email or password.");
-    } finally {
       setIsSubmitting(false);
     }
   };
@@ -44,10 +63,13 @@ export default function LogIn() {
 
     try {
       const user = await loginWithGoogle();
-      await redirectByRole(user);
+      await redirectAfterLogin(user);
     } catch (err) {
+      if (err?.code === "account-blocked") {
+        showBlocked();
+        return;
+      }
       setError("Could not sign in with Google.");
-    } finally {
       setIsSubmitting(false);
     }
   };
@@ -111,6 +133,15 @@ export default function LogIn() {
           </Link>
         </p>
       </section>
+
+      {toast && (
+        <Toast
+          key={toast.id}
+          message={toast.message}
+          type={toast.type}
+          onClose={closeToast}
+        />
+      )}
     </div>
   );
 }

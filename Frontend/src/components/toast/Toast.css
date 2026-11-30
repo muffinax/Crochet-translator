@@ -6,29 +6,29 @@
   max-width: 400px;
   padding: 12px 18px;
   border-radius: 8px;
-  background-color: #111827 !important;
-  color: #ffffff !important;
+  background-color: var(--bg) !important;
+  color: var(--text) !important;
   display: flex;
   align-items: center;
   gap: 12px;
   font-family: sans-serif;
   font-size: 14px;
-  border: 1px solid #374151;
+  border: 1px solid var(--border);
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
   z-index: 999999 !important;
   animation: slideInToast 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .toast-success {
-  border-left: 5px solid #10b981;
+  border-left: 5px solid var(--btn-success-bg);
 }
 
 .toast-error {
-  border-left: 5px solid #ef4444;
+  border-left: 5px solid var(--btn-danger-bg);
 }
 
 .toast-info {
-  border-left: 5px solid #3b82f6;
+  border-left: 5px solid var(--btn-primary-bg);
 }
 
 .toast-message {

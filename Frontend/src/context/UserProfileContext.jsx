@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { fetchUserProfile } from "../services/userProfiles";
+import { logout, isLoginInProgress } from "../services/auth";
 import useUser from "../services/useUser";
 
 const UserProfileContext = createContext(null);
@@ -22,6 +23,13 @@ export const UserProfileProvider = ({ children }) => {
         setLoadingProfile(true);
         try {
             const data = await fetchUserProfile(user.uid);
+            if (data?.blocked === true) {
+                setProfile(null);
+                if (!isLoginInProgress()) {
+                    await logout();
+                }
+                return;
+            }
             setProfile(data);
         } catch (err) {
             console.error("Failed to load user profile:", err);
@@ -41,17 +49,17 @@ export const UserProfileProvider = ({ children }) => {
 
     return (
         <UserProfileContext.Provider
-        value={{
-            user,
-            profile,
-            isAdmin,
-            isBlocked,
-            loadingProfile,
-            loading: userLoading || loadingProfile,
-            refreshProfile: loadProfile,
-        }}
+            value={{
+                user,
+                profile,
+                isAdmin,
+                isBlocked,
+                loadingProfile,
+                loading: userLoading || loadingProfile,
+                refreshProfile: loadProfile,
+            }}
         >
-        {children}
+            {children}
         </UserProfileContext.Provider>
     );
 };

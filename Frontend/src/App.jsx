@@ -4,7 +4,7 @@ import Translator from "./pages/translator/Translator";
 import Saved from "./pages/Saved";
 import Register from "./pages/authorization/Register";
 import LogIn from "./pages/authorization/LogIn";
-import AdminPanel from "./pages/AdminPanel";
+import AdminPanel from "./pages/adminPanel/AdminPanel";
 import { UserProfileProvider } from "./context/UserProfileContext";
 import { PatternsProvider } from "./context/PatternsContext";
 

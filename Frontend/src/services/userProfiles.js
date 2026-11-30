@@ -43,28 +43,33 @@ export const addUser = async (userId, { email, name }) => {
   await setDoc(userDoc(userId), {
     email: email ?? "",
     name: trimmedName,
-    isAdmin: false,
-    isBlocked: false,
+    admin: false,
+    blocked: false,
     createdAt: serverTimestamp(),
   });
 };
 
 // changing roles
 export const setAdminRole = async (userId, nextIsAdmin) => {
-  if (!userId) throw new Error("Brak userId.");
+  if (!userId) throw new Error("No userId.");
   await updateDoc(userDoc(userId), {
-    isAdmin: Boolean(nextIsAdmin),
+    admin: Boolean(nextIsAdmin),
   });
 };
 
 export const setUserBlocked = async (userId, nextIsBlocked) => {
-  if (!userId) throw new Error("Brak userId.");
+  if (!userId) throw new Error("No userId.");
   await updateDoc(userDoc(userId), {
-    isBlocked: Boolean(nextIsBlocked),
+    blocked: Boolean(nextIsBlocked),
   });
 };
 
 export const deleteUserProfile = async (userId) => {
-  if (!userId) throw new Error("Brak userId.");
+  if (!userId) throw new Error("No userId.");
   await deleteDoc(userDoc(userId));
+};
+
+export const updateUserProfile = async (userId, patch) => { 
+  if (!userId) throw new Error("No userId."); 
+  await updateDoc(userDoc(userId), patch); 
 };

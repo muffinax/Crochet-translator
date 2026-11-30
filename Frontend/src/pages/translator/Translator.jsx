@@ -20,7 +20,7 @@ export default function Translator() {
 
     const handleTranslate = async () => {
         if (!file) {
-            showToast("Wybierz plik przed tłumaczeniem!", "error");
+            showToast("Choose file first", "error");
             return;
         }
         
@@ -45,9 +45,9 @@ export default function Translator() {
             
             if (data.status === "success") {
                 setOutputText(data.text);
-                showToast("Tłumaczenie zakończone sukcesem!", "success");
+                showToast("Translation finished", "success");
             } else {
-                throw new Error("Nieznany błąd formatu odpowiedzi serwera.");
+                throw new Error("Error");
             }
 
         } catch (error) {
