@@ -6,6 +6,7 @@
   margin: 0 auto;
   width: 100%;
   box-sizing: border-box;
+  max-width: 90%;
 }
 
 .translator-title {
@@ -26,6 +27,7 @@
   flex-direction: column;
   gap: 24px;
   width: 100%;
+  min-height: 120px;
 }
 
 .action-buttons {
@@ -60,7 +62,7 @@
   align-items: center;
   justify-content: center;
   gap: 16px;
-  margin-top: 40px; /* Odstęp od gridu z obrazkiem i instrukcją */
+  margin-top: 40px;
   width: 100%;
 }
 

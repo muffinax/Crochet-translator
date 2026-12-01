@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { registerWithEmailPass, loginWithGoogle } from "../../services/auth";
-import { addUser, fetchUserProfile } from "../../services/userProfiles";
 import { getFirebasePasswordError } from "../../constants/passwordErrors";
 import FormField from "../../components/formfield/FormField";
 import { PATHS } from "../../constants/paths";
@@ -35,11 +34,7 @@ export default function Register() {
 
     setIsSubmitting(true);
     try {
-      const user = await registerWithEmailPass(email, password);
-      await addUser(user.uid, {
-        email: user.email ?? email,
-        name: trimmedName,
-      });
+      await registerWithEmailPass(email, password, trimmedName);
       navigate(PATHS.HOME, { replace: true });
     } catch (err) {
       console.error("Registration failed:", err);
@@ -54,25 +49,15 @@ export default function Register() {
     setIsSubmitting(true);
 
     try {
-      const googleUser = await loginWithGoogle();
-      const existingProfile = await fetchUserProfile(googleUser.uid);
-
-      if (!existingProfile) {
-        const fallbackName =
-          googleUser.displayName?.trim() ||
-          googleUser.email?.split("@")[0] ||
-          "User";
-
-        await addUser(googleUser.uid, {
-          email: googleUser.email ?? "",
-          name: fallbackName,
-        });
-      }
-
+      await loginWithGoogle();
       navigate(PATHS.HOME, { replace: true });
     } catch (err) {
       console.error("Google registration failed:", err);
-      setError("Could not register with Google.");
+      setError(
+        err?.code === "account-blocked"
+          ? "Your account is blocked."
+          : "Could not register with Google."
+      );
     } finally {
       setIsSubmitting(false);
     }

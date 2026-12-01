@@ -2,7 +2,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Navbar from "./components/navbar/Navbar";
 import Translator from "./pages/translator/Translator";
 import Saved from "./pages/saved/Saved";
-import SavedDetails from "./pages/savedDetails/SavedDetails";
+import SavedDetails from "./pages/savedDetail/SavedDetails";
 import Register from "./pages/authorization/Register";
 import LogIn from "./pages/authorization/LogIn";
 import AdminPanel from "./pages/adminPanel/AdminPanel";

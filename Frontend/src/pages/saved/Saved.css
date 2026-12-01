@@ -85,9 +85,9 @@
   margin-top: 48px;
   padding: 48px 24px;
   text-align: center;
-  border: 2px dashed var(--border);
+  /* border: 2px dashed var(--border);
   border-radius: 12px;
-  background-color: var(--bg-secondary);
+  background-color: var(--bg-secondary); */
 }
 
 .saved-empty .btn {
