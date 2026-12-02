@@ -165,7 +165,7 @@ export default function Translator() {
                     )
                 )}
 
-                {(isLoading || outputText) && (
+                {(outputText) && (
                     <button type="button" className="btn btn-secondary" onClick={handleReset} disabled={isSaving}>
                         New translation
                     </button>
