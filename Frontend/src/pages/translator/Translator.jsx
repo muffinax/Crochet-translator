@@ -44,7 +44,7 @@ export default function Translator() {
 
             if (!response.ok) {
                 const errorData = await response.json();
-                throw new Error(errorData.detail || "Błąd podczas tłumaczenia.");
+                throw new Error(errorData.detail || "Translation error.");
             }
 
             const data = await response.json();
