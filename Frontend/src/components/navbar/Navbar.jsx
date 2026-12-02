@@ -43,7 +43,7 @@ const Navbar = () => {
         return (
             <nav className="navbar">
                 <div className="navbar-left">
-                    <Link to={PATHS.HOME}>Translate</Link>
+                    <Link to={PATHS.HOME}>Crochet Translator</Link>
                 </div>
 
                 <div className="navbar-center">
@@ -62,7 +62,7 @@ const Navbar = () => {
     return (
         <nav className="navbar">
             <div className="navbar-left">
-                <Link to={PATHS.HOME}>Translate</Link>
+                <Link to={PATHS.HOME}>Crochet Translator</Link>
             </div>
 
             <div className="navbar-center"/>

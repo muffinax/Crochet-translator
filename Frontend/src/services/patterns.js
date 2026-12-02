@@ -8,6 +8,7 @@ import {
     updateDoc,
     deleteDoc,
     serverTimestamp,
+    Timestamp,
 } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 import { db, storage } from "./firebase";
@@ -70,7 +71,7 @@ export const addPattern = async (userId, { title, instructionText, file }) => {
         instructionText,
         imageUrl,
         imagePath,
-        createdAt: new Date(),
+        createdAt: Timestamp.now(),
     };
 };
 

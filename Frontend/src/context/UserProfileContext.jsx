@@ -46,12 +46,14 @@ export const UserProfileProvider = ({ children }) => {
 
     const isAdmin = Boolean(profile?.admin === true);
     const isBlocked = Boolean(profile?.blocked === true);
+    const name = profile?.name;
 
     return (
         <UserProfileContext.Provider
             value={{
                 user,
                 profile,
+                name,
                 isAdmin,
                 isBlocked,
                 loadingProfile,

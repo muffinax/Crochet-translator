@@ -10,7 +10,7 @@ import { usePatterns } from "../../context/PatternsContext";
 
 export default function Translator() {
     const navigate = useNavigate();
-    const { user } = useUserProfile();
+    const { user, name } = useUserProfile();
     const { addNewPattern, canAddPattern, maxPatterns } = usePatterns();
 
     const [file, setFile] = useState(null);
@@ -103,7 +103,10 @@ export default function Translator() {
 
     return (
         <div className="translator-container">
-            <h1 className="translator-title">Translator</h1>
+            <div className="translator-title">
+                <h1>Translator</h1>
+                {user && name && <h2>Welcome {name}!</h2>}
+            </div>
 
             <div className="translator-grid">
                 <div className="workspace-col">
@@ -130,7 +133,7 @@ export default function Translator() {
                 {!isLoading && outputText && (
                     !user ? (
                         <div className="save-info">
-                            To save this instruction, please{" "}
+                            To save this instruction, please{""}
                             <Link to={PATHS.REGISTER} className="info-btn">Register</Link>
                             {" "}or{" "}
                             <Link to={PATHS.LOGIN} className="info-btn">Log in</Link>.

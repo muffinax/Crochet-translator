@@ -70,9 +70,9 @@ export const loginWithEmailPass = (email, password) =>
 export const loginWithGoogle = () =>
   runLogin(() => signInWithPopup(auth, googleProvider));
 
-export const registerWithEmailPass = async (email, password) => {
+export const registerWithEmailPass = async (email, password, name) => {
   const result = await createUserWithEmailAndPassword(auth, email, password);
-  await ensureUserProfile(result.user);
+  await ensureUserProfile(result.user, name);
   return result.user;
 };
 

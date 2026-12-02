@@ -9,7 +9,7 @@ import Toast from "../../components/toast/Toast";
 import "./AdminPanel.css";
 
 export default function AdminPanel() {
-    const { user: currentUser, refreshProfile } = useUserProfile();
+    const { user: currentUser, refreshProfile, name } = useUserProfile();
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -111,7 +111,10 @@ export default function AdminPanel() {
 
     return (
         <div className="admin-container">
-            <h1 className="admin-title">User list</h1>
+            <div className="admin-title">
+                <h1>User list</h1>
+                {name && <h2>Welcome {name}!</h2>}
+            </div>
 
             <div className="admin-search">
                 <FormField

@@ -134,7 +134,7 @@ export default function Register() {
           className="btn auth-google-btn"
           disabled={isSubmitting}
         >
-          Register with Google
+          Continue with Google
         </button>
 
         <p className="auth-footer-text">
