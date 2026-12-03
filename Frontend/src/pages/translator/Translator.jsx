@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import DragDropFiles from "../../components/dragdrop/DragDropFiles";
+import DragDropFiles from "../../components/dragdrop/DragDrop";
 import GeneratedOutput from "../../components/generatedoutput/GeneratedOutput";
 import Toast from "../../components/toast/Toast";
 import "./Translator.css";
