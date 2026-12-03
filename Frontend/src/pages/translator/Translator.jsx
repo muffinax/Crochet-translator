@@ -37,7 +37,7 @@ export default function Translator() {
         formData.append("file", file);
 
         try {
-            const response = await fetch("http://localhost:8000/api/translate", {
+            const response = await fetch(import.meta.env.VITE_API_URL, {
                 method: "POST",
                 body: formData,
             });
@@ -133,7 +133,7 @@ export default function Translator() {
                 {!isLoading && outputText && (
                     !user ? (
                         <div className="save-info">
-                            To save this instruction, please{""}
+                            To save this instruction, please{" "}
                             <Link to={PATHS.REGISTER} className="info-btn">Register</Link>
                             {" "}or{" "}
                             <Link to={PATHS.LOGIN} className="info-btn">Log in</Link>.
