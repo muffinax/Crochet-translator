@@ -8,24 +8,25 @@ from model.crochet_symbol import CrochetSymbol, reset_symbol_ids
 class SymbolDetector:
     def __init__(self, model_path: str = 'my_model/my_model.pt'):
         """
-        Initialize the SymbolDetector with the YOLO model.
+        Inicjalizuje detektor symboli z wykorzystaniem wytrenowanego modelu YOLO.
+        :param model_path: Ścieżka do pliku z wagami modelu (.pt).
         """
         self.model_path = Path(model_path)
         if not self.model_path.exists():
             raise FileNotFoundError(f"Model file not found at {self.model_path}")
+        
         self.model = YOLO(self.model_path, task='detect')
         self.labels = self.model.names
 
-    def detect_symbols(self, image):
+    def detect_symbols(self, image)-> list[CrochetSymbol]:
         """
         Detect symbols in the provided image using the YOLO model.
         :param image: Input image in which to detect symbols.
         :return: Detection results from the YOLO model.
         """
-        min_thresh = 0.5  # Minimum confidence threshold for displaying detected objects
-        reset_symbol_ids()  # reset ids
+        min_thresh = 0.5
+        reset_symbol_ids()
 
-        # Check if the input is a file path or a numpy array
         if isinstance(image, (str, Path)):
             frame = cv2.imread(str(image))
             if frame is None:
@@ -35,13 +36,11 @@ class SymbolDetector:
         else:
             raise TypeError("Input must be a file path or a numpy array representing an image.")
 
-        # Perform detection using the YOLO model
         results = self.model(frame, conf=min_thresh, verbose=False)
         detections = results[0].boxes
 
         detected_objects = []
 
-        # Iterate through the detected boxes and create CrochetSymbol instances
         for box in detections:
             xyxy = box.xyxy.cpu().numpy().squeeze()
             xmin, ymin, xmax, ymax = xyxy.astype(int)

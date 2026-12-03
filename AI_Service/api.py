@@ -6,12 +6,11 @@ from pathlib import Path
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-# Import Twojej funkcji uruchamiającej z maina
 from main import process_crochet_diagram
 
 app = FastAPI(title="Crochet Translator API")
 
-# Bardzo ważne dla Reacta! Konfiguracja CORS pozwala frontendowi z innego portu pytać backend
+# Konfiguracja CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000", "http://localhost:5173"],

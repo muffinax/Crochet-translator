@@ -1,37 +1,34 @@
 from model.crochet_symbol import CrochetSymbol
-from model.row import Row, reset_row_ids
-from typing import List, Dict, Any
-from simple_row_patterns.symbol_anayzer import SymbolAnalyzer
+from typing import List, Tuple
+from simple_row_patterns.symbol_analyzer import SymbolAnalyzer, SLIP_STITCH_TYPES
 
 import numpy as np
 
 class DiagramAnalyzer:
-    def __init__(self, image: np.array, tolerance: float = 0.5):
+    def __init__(self, image: np.array, tolerance: float = 1.0):
         """
-        Class analyzing rows, pattern boundaries, and starting points.
-        :param tolerance: symbol center boundaries multiplier
+        Inicjalizuje analizator struktury diagramu (rząd bazowy, oczka zwrotne i graf powiązań).
+        :param image: Obraz schematu szydełkowego (BGR).
+        :param tolerance: Mnożnik wysokości oczka używany jako tolerancja pionowa rzędu bazowego.
         """
         self.tolerance = tolerance
         self.symbol_analyzer = SymbolAnalyzer(image)
 
     def _find_first_row(self, symbols: List[CrochetSymbol]) -> List[CrochetSymbol]:
         """
-        Finding the first (base) row.
-        :param symbols: list of detected symbols
-        :return: list of symbols in the first row
+        yszukuje poziomy łańcuszek bazowy (rząd 0) u dołu schematu.
+        :param symbols: lista znalezionych symboli
+        :return: lista symboli w pierwszym rzędzie
         """
         base_chains = [s for s in symbols if s.ratio < 1 and s.type == "chain" ] 
-        
         if not base_chains:
-            return [] # There are no chains
+            return []
             
-        # Looking for the lowest chain
         lowest_chain = max(base_chains, key=lambda s: s.cy)
         lowest_y = lowest_chain.cy
         
-        # Counting average height
         avg_height = sum(s.height for s in base_chains) / len(base_chains)
-        tolerance = avg_height #* self.tolerance
+        tolerance = avg_height * self.tolerance
         
         # Looking for chains in the same row within the tolerance
         first_row_symbols = [
@@ -42,31 +39,29 @@ class DiagramAnalyzer:
         for s in first_row_symbols:
             s.is_base = True
         
-        # Sorting chains from left to right
         first_row_symbols.sort(key=lambda s: s.cx)
-    
         return first_row_symbols 
 
-    def prepare_base_symbols(self, symbols: List[CrochetSymbol]) -> List[Row]:
+    def prepare_base_symbols(
+        self,
+        symbols: List[CrochetSymbol]
+    ) -> Tuple[List[CrochetSymbol], List[List[CrochetSymbol]]]:
         """
-        Prepare first row and chain transactions
+        Wyodrębnia rząd bazowy oraz pionowe grupy oczek zwrotnych na krawędziach rzędów.
         """
-
         base_row = self._find_first_row(symbols)
-
         if not base_row:
-            return []
+            return [], []
 
-        # start of the "cnter of the diagram"
         xmin = min(s.xmax for s in base_row)
         xmax = max(s.xmin for s in base_row)
 
         edge_chains = [s for s in symbols if s.ratio > 1.1 and s.type == "chain" and (s.cx < xmin or s.cx > xmax)]
-        edge_groups = []
+        edge_groups : List[List[CrochetSymbol]] = []
 
         if edge_chains:
             edge_chains.sort(key=lambda s: s.cy, reverse=True)
-            current_group = []
+            current_group: List[CrochetSymbol] = []
 
             for chain in edge_chains:
                 chain.is_base = True
@@ -89,6 +84,9 @@ class DiagramAnalyzer:
         return base_row, edge_groups
 
     def locate_symbols(self, symbols: List[CrochetSymbol]) -> List[CrochetSymbol]:
+        """
+        Wyznacza powiązania (connected_with) dla wszystkich symboli spoza szkieletu bazowego.
+        """
         if not symbols:
             return []
         
@@ -96,7 +94,7 @@ class DiagramAnalyzer:
             if symbol.is_base == True:
                 continue
 
-            if symbol.type == "slip-stitch" or symbol.type == "slip-stich":   #later delete slip-stich - error in nameing first class
+            if symbol.type in SLIP_STITCH_TYPES:
                 symbol.connected_with = self.symbol_analyzer.place_stitch(symbol, symbols)
             elif symbol.type == "single-crochet":
                 symbol.connected_with = self.symbol_analyzer.place_scrochet(symbol, symbols)

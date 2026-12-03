@@ -4,40 +4,45 @@ import sys
 from pathlib import Path
 import numpy as np
 
-# Importy Twoich klas
 from symbol_detector import SymbolDetector
 from simple_row_patterns.row_analyzer import RowAnalyzer
 from simple_row_patterns.diagram_analyzer import DiagramAnalyzer
 from instruction_generator import InstructionGenerator
 from crochet_tester import CrochetTester
 
-def process_crochet_diagram(arr: np.ndarray, model_path: str, debug_mode: bool = False, path_obj: Path = None) -> dict:
+def process_crochet_diagram(
+    arr: np.ndarray,
+    model_path: str = 'my_model/my_model.pt',
+    detector: SymbolDetector | None = None,
+    debug_mode: bool = False,
+    path_obj: Path | None = None
+) -> dict:
     """
-    main Pipeline - JSON
+    Główny potok przetwarzania schematu szydełkowego do struktury JSON z instrukcją.
     """
-    # Inicialization
-    detector = SymbolDetector(model_path=model_path)
-    diagram_analyzer = RowAnalyzer()
-    row_analyzer = DiagramAnalyzer(arr)
+    # Inicjalizacja modułów
+    active_detector = detector if detector is not None else SymbolDetector(model_path=model_path)
+    diagram_analyzer = DiagramAnalyzer(arr)
+    row_analyzer = RowAnalyzer()
     instruction_generator = InstructionGenerator()
 
-    # Symbol Detection
-    detected_symbols = detector.detect_symbols(arr)
+    # Detekcja symboli za pomocą YOLO
+    detected_symbols = active_detector.detect_symbols(arr)
     if not detected_symbols:
         return {"pattern": [], "message": "No symbols detected."}
 
-    # Preaparing data
-    base_row, edge_groups = row_analyzer.prepare_base_symbols(detected_symbols)
-    detected_symbols = row_analyzer.locate_symbols(detected_symbols)
+    # Wyodrębnienie szkieletu bazowego
+    base_row, edge_groups = diagram_analyzer.prepare_base_symbols(detected_symbols)
+    detected_symbols = diagram_analyzer.locate_symbols(detected_symbols)
 
-    # Building Rows Structure
-    result_rows = diagram_analyzer.build_rows(detected_symbols, base_row, edge_groups)
+    # Rekonstrukcja rzędów
+    result_rows = row_analyzer.build_rows(detected_symbols, base_row, edge_groups)
 
-    # Generating instruction
+    # Generowanie instrukcji tekstowej
     instructions_dict = instruction_generator.generate_instructions(result_rows)
 
     if debug_mode:
-        tester = CrochetTester(arr, detected_symbols, result_rows, row_analyzer)
+        tester = CrochetTester(arr, detected_symbols, result_rows, diagram_analyzer)
         
         tester.print_symbol_info()
         tester.print_row_info()
@@ -58,10 +63,12 @@ def process_crochet_diagram(arr: np.ndarray, model_path: str, debug_mode: bool =
     return instructions_dict
 
 
-# Lokal test
+# Local test
 if __name__ == "__main__":
     MODEL_PATH = 'my_model/my_model.pt'
     BASE_DIR = Path(r'D:\Projects\Data-AI\Crochet\test-files\basic')
+
+    shared_detector = SymbolDetector(model_path=MODEL_PATH)
 
     for i in range(1, 14):
         filename = f'test-{i:02d}.png'
@@ -80,8 +87,8 @@ if __name__ == "__main__":
                 continue
 
             output_json = process_crochet_diagram(
-                arr=image_array, 
-                model_path=MODEL_PATH, 
+                arr=image_array,
+                detector=shared_detector,
                 debug_mode=True,
                 path_obj=img_path
             )
