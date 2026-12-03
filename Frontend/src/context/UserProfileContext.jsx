@@ -20,7 +20,10 @@ export const UserProfileProvider = ({ children }) => {
             return;
         }
 
-        setLoadingProfile(true);
+        if (!isLoginInProgress()) {
+            setLoadingProfile(true);
+        }
+
         try {
             const data = await fetchUserProfile(user.uid);
             if (data?.blocked === true) {

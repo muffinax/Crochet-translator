@@ -20,13 +20,6 @@ export default function LogIn() {
     setToast(null);
   }, []);
 
-  const resetFormAfterBlock = useCallback(() => {
-    setEmail("");
-    setPassword("");
-    setError("");
-    setIsSubmitting(false);
-  }, []);
-
   const showBlocked = () => {
     setToast({ message: "Your account is blocked.", type: "error", id: Date.now() });
     setEmail("");
