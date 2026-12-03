@@ -48,8 +48,8 @@ def process_crochet_diagram(
         tester.print_row_info()
         
         tester.draw_rows()
-        tester.draw_base_symbols()
-        tester.draw_lowest_points()
+        # tester.draw_base_symbols()
+        # tester.draw_lowest_points()
         tester.draw_connections()
         
         if path_obj:

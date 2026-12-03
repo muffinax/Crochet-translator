@@ -114,7 +114,7 @@ class SymbolAnalyzer:
             symbol.connected_with = []
 
         tolerance = int((symbol.height + symbol.width)/2)
-        max_search_x = tolerance * 3.0
+        max_search_x = tolerance * 2.0
         
         left_candidates = []
         right_candidates = []
@@ -133,14 +133,25 @@ class SymbolAnalyzer:
         if has_left and has_right:
             return symbol.connected_with
 
+        is_horizontal = symbol.ratio < 1.0
+        # y_factor = 0.55 if is_horizontal else 1.0
+
         for s in symbols:
             if s.symbol_id == symbol.symbol_id or s.symbol_id in symbol.connected_with:
                 continue
                 
             if s.type not in NON_TALL_STITCH_TYPES:
-                y_match = (s.ymin - symbol.height <= symbol.cy <= s.ymin + s.height * 0.15)
+                upper_margin = symbol.height * 0.4
+                lower_margin = s.height * 0.1
+                y_match = (s.ymin - upper_margin <= symbol.cy <= s.ymin + lower_margin)
+            elif s.type == "chain":
+                y_match = abs(s.cy - symbol.cy) <= symbol.height * (0.85 if is_horizontal else 1.0)
             else:
-                y_match = abs(s.cy - symbol.cy) <= symbol.height
+                max_h = max(symbol.height, s.height)
+                y_match = (
+                    abs(s.cy - symbol.cy) <= max_h * 0.9
+                    and symbol.cy <= s.ymax + symbol.height * 0.25
+                )
 
             if not y_match or not getattr(s, 'is_connectable', True):
                 continue
@@ -161,10 +172,10 @@ class SymbolAnalyzer:
                 )
             )
             symbol.connected_with.append(best_left.symbol_id)
-            
-            if not getattr(best_left, 'connected_with', None):
-                best_left.connected_with = []
-            best_left.connected_with.append(symbol.symbol_id)
+            if best_left.type == "chain":
+                if not getattr(best_left, 'connected_with', None):
+                    best_left.connected_with = []
+                best_left.connected_with.append(symbol.symbol_id)
 
         # RIGHT SYMBOLS
         if right_candidates and not has_right:
@@ -177,10 +188,10 @@ class SymbolAnalyzer:
                 )
             )
             symbol.connected_with.append(best_right.symbol_id)
-            
-            if not getattr(best_right, 'connected_with', None):
-                best_right.connected_with = []
-            best_right.connected_with.append(symbol.symbol_id)
+            if best_right.type == "chain":
+                if not getattr(best_right, 'connected_with', None):
+                    best_right.connected_with = []
+                best_right.connected_with.append(symbol.symbol_id)
 
         return symbol.connected_with
 
