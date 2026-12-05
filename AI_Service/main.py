@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 import numpy as np
 
+from exceptions import BaseRowNotFoundError, DiagramProcessingError, NoSymbolsDetectedError
 from symbol_detector import SymbolDetector
 from simple_row_patterns.row_analyzer import RowAnalyzer
 from simple_row_patterns.diagram_analyzer import DiagramAnalyzer
@@ -29,10 +30,13 @@ def process_crochet_diagram(
     # Detekcja symboli za pomocą YOLO
     detected_symbols = active_detector.detect_symbols(arr)
     if not detected_symbols:
-        return {"pattern": [], "message": "No symbols detected."}
+        raise NoSymbolsDetectedError("No crochet symbols detected in the uploaded image.")
 
     # Wyodrębnienie szkieletu bazowego
     base_row, edge_groups = diagram_analyzer.prepare_base_symbols(detected_symbols)
+    if not base_row:
+        raise BaseRowNotFoundError("Symbols detected, but the diagram may be in the wrong format - only translates row diagrams.")
+
     detected_symbols = diagram_analyzer.locate_symbols(detected_symbols)
 
     # Rekonstrukcja rzędów
@@ -46,11 +50,12 @@ def process_crochet_diagram(
         
         tester.print_symbol_info()
         tester.print_row_info()
-        
-        tester.draw_rows()
+
+        # tester.draw_type_colors()
+        # tester.draw_rows()
         # tester.draw_base_symbols()
-        # tester.draw_lowest_points()
-        tester.draw_connections()
+        tester.draw_lowest_points()
+        # tester.draw_connections()
         
         if path_obj:
             debug_filepath = str(path_obj.parent / f"debug_{path_obj.name}")
@@ -66,7 +71,7 @@ def process_crochet_diagram(
 # Local test
 if __name__ == "__main__":
     MODEL_PATH = 'my_model/my_model.pt'
-    BASE_DIR = Path(r'D:\Projects\Data-AI\Crochet\test-files\basic')
+    BASE_DIR = Path(r'D:\Projects\Data-AI\Crochet\blabla\test-files\basic')
 
     shared_detector = SymbolDetector(model_path=MODEL_PATH)
 
@@ -99,7 +104,9 @@ if __name__ == "__main__":
                 json.dump(output_json, f, indent=4, ensure_ascii=False)
                 
             print(f"Successfully saved JSON to: {json_filename}")
-            
+
+        except DiagramProcessingError as e:
+            print(f"Error while processing diagram {filename}: {e}", file=sys.stderr)
         except Exception as e:
             print(f"Error processing {filename}: {e}", file=sys.stderr)
 

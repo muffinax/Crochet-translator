@@ -25,13 +25,12 @@ class RowAnalyzer:
         
         side_left = True
         if len(edge_groups) >= 2:
-            if edge_groups[0][0].cx > edge_groups[1][0].cx:
-                side_left = True
-            else:
-                side_left = False
+            side_left = edge_groups[0][0].cx < edge_groups[1][0].cx
         elif len(edge_groups) == 1:
             center_x = sum(s.cx for s in base_row) / len(base_row)
             side_left = edge_groups[0][0].cx < center_x
+
+        row_0.is_reading_from_left = not side_left
 
         for group in edge_groups:
             rows.append(Row(symbols=group, is_reading_from_left=side_left))
@@ -94,11 +93,11 @@ class RowAnalyzer:
                 rows[0].symbols.append(symbol)
 
         # Sortowanie symboli w każdym rzędzie zgodnie z kierunkiem szydełkowania
-        for r in rows:
-            base_syms = [s for s in r.symbols if getattr(s, 'is_base', False)]
-            regular_syms = [s for s in r.symbols if not getattr(s, 'is_base', False)]
+        for index, r in enumerate(rows):
+            turning = [s for s in r.symbols if index > 0 and getattr(s, 'is_base', False)]
+            regular = [s for s in r.symbols if s not in turning]
 
-            regular_syms.sort(key=lambda s: s.cx, reverse=not r.is_reading_from_left)
-            r.symbols = base_syms + regular_syms
+            regular.sort(key=lambda s: s.cx, reverse=not r.is_reading_from_left)
+            r.symbols = turning + regular
 
         return rows

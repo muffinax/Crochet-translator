@@ -81,7 +81,7 @@ class CrochetTester:
 
     def draw_lowest_points(self):
         for symbol in self.symbols:
-            if symbol.type in ("crochet", "double-crochet", "half-double-crochet", "single-crochet"):
+            if symbol.type in ("crochet", "x-crochet", "half-double-crochet", "single-crochet"):
                 lowest_pt = self.row_analyzer.symbol_analyzer.lowest_point(symbol)
                 if lowest_pt:
                     lx, ly = lowest_pt
@@ -106,7 +106,7 @@ class CrochetTester:
                     
                 parent_symbol = symbol_dict[parent_id]
                 
-                if symbol.type in ("crochet", "double-crochet", "half-double-crochet", "single-crochet"):
+                if symbol.type in ("crochet", "x-crochet", "half-double-crochet", "single-crochet"):
                     lowest_pt = self.row_analyzer.symbol_analyzer.lowest_point(symbol)
                     l1 = (int(lowest_pt[0]), int(lowest_pt[1])) if lowest_pt else (int(symbol.cx), int(symbol.cy))
                 else:
