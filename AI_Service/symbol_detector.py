@@ -24,7 +24,7 @@ class SymbolDetector:
         :param image: Input image in which to detect symbols.
         :return: Detection results from the YOLO model.
         """
-        min_thresh = 0.5
+        min_thresh = 0.45
         reset_symbol_ids()
 
         if isinstance(image, (str, Path)):
@@ -36,7 +36,7 @@ class SymbolDetector:
         else:
             raise TypeError("Input must be a file path or a numpy array representing an image.")
 
-        results = self.model(frame, conf=min_thresh, verbose=False)
+        results = self.model(frame, conf=min_thresh, verbose=False, imgsz=960, agnostic_nms=True)
         detections = results[0].boxes
 
         detected_objects = []
