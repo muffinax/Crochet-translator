@@ -431,6 +431,9 @@ FodyWeavers.xsd
 # AI data
 AI_Service/dataset/
 AI_Service/my_model/
+AI_Service/moj_backend/
+AI_Service/ls_model.py
+AI_Service/my_model-old_ver/
 
 venv/
 .env/
